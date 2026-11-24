@@ -37,6 +37,11 @@ tr: {
   sk_edits:'{n} profil değişikliği onayını bekliyor', sk_go:'Onaylara git', in_cv:'CV', on_li:'LinkedIn', not_cv:'CV\'de yok',
   sort_label:'Sırala', sort_date:'En yeni önce', sort_fit:'En uyumlu önce', prev:'Önceki', next:'Sonraki', range:'{a}–{b} / {n} satır',
   before:'Şimdi', after:'Önerilen',
+  lim_scans_per_day:'Günlük tarama', lim_max_evaluated_per_round:'Turda açılıp puanlanan ilan', lim_max_prepared_per_round:'Turda hazırlanan başvuru',
+  lim_daily_prepared_cap:'Günlük hazırlama sınırı', lim_approval_mode:'Onay biçimi', v_one_by_one:'Tek tek', v_batch_summary:'Toplu özet',
+  ty_roles:'Roller', ty_criteria:'Kriterler', ty_limits:'Limitler', ty_cv_upload:'CV yükleme', ty_mail_draft:'Mail taslağı', ty_open_question:'Açık soru',
+  ty_profile_edit:'Profil değişikliği', ty_tracker_fix:'Takip düzeltmesi', ty_consent:'Onay kutusu', ty_signin:'Giriş', ty_id_field:'Kimlik alanı',
+  ty_captcha:'CAPTCHA', ty_submit:'Son gönderim', ty_send:'Mail gönderimi', c_posting:'İlan', c_cv:'CV', c_cover_note:'Ön yazı', c_channel:'Kanal',
   trk_fixes:'Gmail ve LinkedIn\'e göre {n} takip düzeltmesi onayını bekliyor', a_tracker_fix:'Takibi düzelt',
   d_t_tracker_fix:'Bu takip düzeltmesi uygulansın mı?', d_b_tracker_fix:'Ajan bir sonraki çalışmasında yalnızca bu satırın durumunu değiştirir ya da bu satırı ekler. Hiçbir başvuru gönderilmez, mailine dokunulmaz.'
 },
@@ -76,6 +81,11 @@ en: {
   sk_edits:'Profile changes waiting for approval: {n}', sk_go:'Go to approvals', in_cv:'CV', on_li:'LinkedIn', not_cv:'not in CV',
   sort_label:'Sort', sort_date:'Newest first', sort_fit:'Best fit first', prev:'Previous', next:'Next', range:'{a}–{b} of {n} rows',
   before:'Now', after:'Suggested',
+  lim_scans_per_day:'Scans per day', lim_max_evaluated_per_round:'Listings scored per round', lim_max_prepared_per_round:'Applications prepared per round',
+  lim_daily_prepared_cap:'Daily preparation cap', lim_approval_mode:'Approval mode', v_one_by_one:'One by one', v_batch_summary:'Batch summary',
+  ty_roles:'Roles', ty_criteria:'Criteria', ty_limits:'Limits', ty_cv_upload:'CV upload', ty_mail_draft:'Mail draft', ty_open_question:'Open question',
+  ty_profile_edit:'Profile change', ty_tracker_fix:'Tracker fix', ty_consent:'Consent box', ty_signin:'Sign-in', ty_id_field:'ID field',
+  ty_captcha:'CAPTCHA', ty_submit:'Final submit', ty_send:'Sending mail', c_posting:'Posting', c_cv:'CV', c_cover_note:'Cover note', c_channel:'Channel',
   trk_fixes:'Tracker fixes from your mail and LinkedIn waiting for approval: {n}', a_tracker_fix:'Fix the tracker',
   d_t_tracker_fix:'Apply this tracker fix?', d_b_tracker_fix:'At its next run the agent only changes this row\'s status or adds this row. Nothing is submitted and your mail is not touched.'
 }};
@@ -175,13 +185,33 @@ function renderToday() {
   if (!keys.length) { l.appendChild(el('span', 'note', t('limits_none'))); return; }
   var dl = el('dl', 'kv');
   keys.forEach(function (k) {
-    add(dl, el('dt', '', k === 'scans_per_day' ? t('per_day') : k), el('dd', '', typeof p.limits[k] === 'object' ? JSON.stringify(p.limits[k]) : p.limits[k]));
+    var v = p.limits[k];
+    add(dl, el('dt', '', label('lim_', k)), el('dd', '', typeof v === 'object' ? JSON.stringify(v) : typeof v === 'string' ? label('v_', v) : v));
   });
   l.appendChild(dl);
 }
 
+// Readable name for a code value (limit key, item type): a translation when there is one, else the key with spaces.
+function label(prefix, k) { return T.tr[prefix + k] ? t(prefix + k) : String(k).replace(/_/g, ' '); }
+
+// A proposed tracker row ("| a | b | ... |") as field: value pairs, using the tracker's own header when the cell counts match.
+function rowFields(text) {
+  var s = String(text).trim();
+  if (s.indexOf('\n') > -1 || !/^\|.*\|$/.test(s)) return null;
+  var cells = s.slice(1, -1).split('|').map(function (x) { return x.trim(); });
+  var h = (state.tracker && state.tracker.header) || [];
+  if (h.length !== cells.length) return null;
+  var dl = el('dl', 'kv');
+  cells.forEach(function (v, i) {
+    var k = String(h[i]).trim().replace(/İ/g, 'i').toLowerCase().replace(/\s+/g, '_');
+    var name = { tarih:'date', 'şirket':'company', pozisyon:'role', uyum:'fit', ilan:'posting', 'ön_yazı':'cover_note', durum:'status', kanal:'channel', 'yanıt':'reply' }[k] || k;
+    add(dl, el('dt', '', T.tr['c_' + name] ? t('c_' + name) : h[i]), el('dd', '', v || '-'));
+  });
+  return add(el('div', 'preview'), dl);
+}
+
 function colRows() {
-  var h = (state.tracker.header || []).map(function (x) { return String(x).trim().toLowerCase(); });
+  var h = (state.tracker.header || []).map(function (x) { return String(x).trim().replace(/İ/g, 'i').toLowerCase(); });
   var names = { date:['date','tarih'], company:['company','şirket','sirket'], role:['role','pozisyon'], fit:['fit','uyum'],
     status:['status','durum'], reply:['reply','yanıt','yanit'], posting:['posting','ilan'] };
   var idx = {};
@@ -227,7 +257,7 @@ function renderTracker() {
   shown.forEach(function (r) {
     var row = el('tr');
     cols.forEach(function (c) {
-      var td = el('td');
+      var td = el('td', c === 'date' ? 'nowrap' : '');
       if (c === 'status') {
         var s = statusOf(r.status);
         td.appendChild(badge(s.m[2], s.m[3], t(s.m[1]), r.status));
@@ -254,7 +284,7 @@ function itemCard(it) {
   var human = it['class'] === 'human', pend = it.status === 'pending';
   var c = el('article', 'card item' + (pend ? '' : ' done'));
   var top = el('div', 'row');
-  add(top, human ? badge('bad', 'lock', t('k_human')) : badge('wait', 'clock', t('k_approve')), el('span', 'note', it.type || ''));
+  add(top, human ? badge('bad', 'lock', t('k_human')) : badge('wait', 'clock', t('k_approve')), el('span', 'note', it.type ? label('ty_', it.type) : ''));
   if (!pend) {
     var key = 'st_' + it.status, skipped = it.status === 'consumed' && it.decision === 'skip';
     add(top, badge(it.status === 'stale' ? 'bad' : 'info', it.status === 'consumed' && !skipped ? 'check' : 'info',
@@ -270,7 +300,7 @@ function itemCard(it) {
     add(ba, add(el('div'), el('span', '', t('before')), el('div', 'preview', it.before)),
       add(el('div'), el('span', '', t('after')), el('div', 'preview', it.preview)));
     c.appendChild(ba);
-  } else if (it.preview) c.appendChild(el('div', 'preview', it.preview));
+  } else if (it.preview) c.appendChild(rowFields(it.preview) || el('div', 'preview', it.preview));
   if (it.status === 'stale') c.appendChild(el('p', 'err tight', t('stale')));
   var acts = el('div', 'row'), url = safeUrl(it.link);
   if (pend && !human) {
