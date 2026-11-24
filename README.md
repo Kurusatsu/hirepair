@@ -4,6 +4,9 @@
 
 [Türkçe README](README.tr.md) · [Scripts](docs/scripts.md) · [Roadmap](docs/roadmap.md) · MIT
 
+![The local UI: a tracker fix proposed from a Gmail mail, shown as before → after and waiting for one click](docs/images/ui-approvals.png)
+<sub>Local UI with fictional demo data. A "received" mail arrived, so Hirepair proposes the tracker change and waits for your click.</sub>
+
 ---
 
 ## Why this exists
@@ -96,6 +99,10 @@ Run both once while you watch before you schedule them (see [Schedule it](#sched
 
 **Local UI (optional)**
 - `python3 scripts/ui_server.py` opens a page on 127.0.0.1 only: Today, Waiting for you (approval cards, before → after), Tracker (sort, filter, pages, a banner for tracker fixes), Skills, Recruiter. Consents, sign-in and the final Submit always stay yours. Details: [docs/ui-design.md](docs/ui-design.md)
+
+| Tracker | Skills |
+|---|---|
+| ![Tracker tab with status badges, replies and a banner for waiting tracker fixes](docs/images/ui-tracker.png) | ![Skills tab: skill demand in saved listings compared with the CV and LinkedIn](docs/images/ui-skills.png) |
 
 **Recruiter mode**
 - Point it at a folder of CVs, Gmail applications or applicants of your own LinkedIn postings. Protected attributes (age, gender, nationality, photo, name origin...) are masked before scoring, evidence quotes are checked against the masked CVs, and `criteria_rarity.py` shows which must-haves almost nobody in the pool meets. Advisory only: [docs/recruiter-mode.md](docs/recruiter-mode.md)

@@ -4,6 +4,9 @@
 
 [English README](README.md) · [Scriptler](docs/scripts.tr.md) · [Yol haritası](docs/roadmap.md) · MIT
 
+![Yerel UI: Gmail'deki bir maile dayanarak önerilen tracker düzeltmesi, önce → sonra olarak tek tık onay bekliyor](docs/images/ui-approvals.png)
+<sub>Kurgusal demo verisiyle yerel UI (arayüz dili EN/TR düğmesiyle değişir). "Başvurunuz alındı" maili geldi; Hirepair tracker değişikliğini önerir ve senin tıklamanı bekler.</sub>
+
 ---
 
 ## Neden var?
@@ -96,6 +99,10 @@ Zamanlamadan önce ikisini de bir kez başında durarak çalıştır (bkz. [Zama
 
 **Yerel UI (isteğe bağlı)**
 - `python3 scripts/ui_server.py` yalnızca 127.0.0.1'de bir sayfa açar: Bugün, Seni bekleyenler (onay kartları, önce → sonra), Takip (sıralama, süzme, sayfalar, tracker düzeltmeleri için uyarı), Yetenekler, İşe alımcı. KVKK/onay kutuları, giriş ve son Gönder her zaman sende kalır. Ayrıntı: [docs/ui-design.tr.md](docs/ui-design.tr.md)
+
+| Takip | Yetenekler |
+|---|---|
+| ![Durum rozetleri, yanıtlar ve bekleyen tracker düzeltmeleri uyarısıyla Takip sekmesi](docs/images/ui-tracker.png) | ![Yetenekler sekmesi: kayıtlı ilanlardaki yetenek talebi, CV ve LinkedIn ile karşılaştırma](docs/images/ui-skills.png) |
 
 **İşe alımcı modu**
 - Bir CV klasörüne, Gmail başvurularına ya da kendi LinkedIn ilanlarının başvurularına yönlendir. Korunan özellikler (yaş, cinsiyet, uyruk, fotoğraf, isim kökeni...) puanlamadan önce maskelenir, kanıt alıntıları maskeli CV'lerle doğrulanır, `criteria_rarity.py` havuzda neredeyse kimsenin karşılamadığı zorunlu kriterleri gösterir. Yalnızca tavsiye: [docs/recruiter-mode.tr.md](docs/recruiter-mode.tr.md)
