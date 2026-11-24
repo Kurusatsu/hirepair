@@ -434,7 +434,8 @@ function poll() {
     if (state.lastPending !== null && n !== state.lastPending) announce(t('waiting_n').replace('{n}', n));
     state.lastPending = n; renderCount(); renderInbox(); renderToday(); renderSkills(); renderFixes();
   }).catch(function () {});
-  take('tracker', '/api/tracker', function () { renderTracker(); renderToday(); }).catch(function () {});
+  // The inbox also needs the tracker header to show proposed rows as fields.
+  take('tracker', '/api/tracker', function () { renderTracker(); renderToday(); if (state.inbox) renderInbox(); }).catch(function () {});
 }
 function loadStatic() {
   take('profile', '/api/profile', renderToday).catch(function () {});
