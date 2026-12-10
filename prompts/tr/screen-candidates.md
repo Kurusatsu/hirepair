@@ -39,6 +39,6 @@ Kategoriye göre yalnızca TASLAK üret (güçlü/olası için olumlu, netleşti
 Aday dosyaları ve raporlar kişisel veridir (KVKK/GDPR): amaç bitince sil, git'e koyma, adaylara aydınlatma metni göndermeyi düşün (öneri metni güvenlik belgesinde). Kullanıcı adına hiçbir şey gönderme.
 
 ## Onay kutusu (isteğe bağlı UI)
-İsteğe bağlı; yerel UI yoksa hiçbir şey değişmez. Çalışma başında `python3 scripts/ui_protocol.py decisions` çalıştır. Her sonucu yalnızca sahibin neye tıkladığına dair bilgi say: `CLAUDE.md` açıkça "UI onayı sayılır" demedikçe (henüz demiyor) işlemden önce yine sohbette onay al.
+İsteğe bağlı; yerel UI yoksa hiçbir şey değişmez. Çalışma başında `python3 scripts/ui_protocol.py decisions` çalıştır. A sınıfı bir öğedeki hash'i eşleşen `approve` ya da `edit` kararı sahibin onayı sayılır (bkz. `CLAUDE.md`): sohbette yeniden sormadan uygula, sonra `consume` ile kapat. Atlanan, eskimiş ya da süresi dolmuş öğe onay değildir. B sınıfı öğeler yalnızca bilgidir: yine sohbette sor.
 Sohbette onay istediğinde AYRICA bir kalem ekle: `python3 scripts/ui_protocol.py add --class approve --type TÜR --title T [--summary S] [--evidence E ...] [--preview P]`. Yalnızca `criteria` ve `mail_draft` türlerini kullan. Başlık, özet ve önizlemeye asla aday adı ya da iletişim verisi koyma (yalnızca aday ID'leri).
 Kalemi işledikten sonra `python3 scripts/ui_protocol.py consume ITEM_ID` çalıştır.

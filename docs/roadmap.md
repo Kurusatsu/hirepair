@@ -51,6 +51,19 @@ Ordered by expected gain. The slowest part of a run is browser round trips and t
 10. Done: tracker sort by date / fit, paginate above 200 rows, render only the visible page.
 11. Done (`scripts/criteria_rarity.py`: per-criterion match counts from the score files, RARE vs UNCLEAR, vocabulary skills in masked CVs). Recruiter: run `skill_gap.py` over the masked CV pool to show which must-have skills are rare in the pool, as a hint to relax criteria (advisory, the human edits criteria).
 
+## v0.2: first-run and showcase (planned 2026-12)
+1. Recruiter tab: shortlist as a table, a card per candidate with evidence quotes, criteria coverage (how many in the pool meet each criterion), correct mode label in the header.
+2. Setup check: Python, Chrome, the Claude in Chrome extension and the Gmail connector in one command, plus a clear warning when a LinkedIn reader returns nothing. (career-ops `doctor.mjs` checks Node/Playwright, not these.)
+3. Repo showcase: test workflow in GitHub Actions with a README badge, social preview image, `CONTRIBUTING`, issue templates, `CHANGELOG`.
+4. Roadmap: `/linkedin-profile` guided edit tested on a real account; test the scheduled run and company portals on one.
+
+## v0.3: use it from the UI (planned 2026-12)
+UI approvals of class A count as chat approval (decided 2026-12-10, see `CLAUDE.md`), so the UI can finish these steps without a trip back to chat.
+1. Onboarding wizard (UI phase 2): CV from the folder or pasted, 3-5 proposed roles as cards with a CV quote each (approve, edit, remove), limits, then the command for the first scan. No Run now button.
+2. Recruiter view (UI phase 3): criteria editor (approved in the UI before any CV is read) and a masking preview, original and masked side by side.
+3. Tracker board: status columns next to the table, reply and tailored CV per row, from the same `tracker.md`.
+4. Recruiter sources on a real account: own LinkedIn job applicants and Gmail candidates, with recruiters who offer a real pool.
+
 ## Later: small local web UI
 The read-only tracker page above is the first step. A minimal local dashboard (no accounts, no cloud, data stays on your machine):
 - Onboarding screen: upload CV, review proposed roles, approve or edit

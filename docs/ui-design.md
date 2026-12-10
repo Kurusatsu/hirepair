@@ -166,6 +166,6 @@ Updates by polling every 5 s with `If-None-Match` on file mtime. No websockets.
 
 ## 8. Decisions for the owner
 
-1. **Do UI approvals of class A count as chat approval?** `CLAUDE.md` now requires chat approval. If yes, amend it for class A only; class B stays chat/human. **OPEN:** until the owner decides, UI decisions are information only and chat approval remains required.
+1. **Do UI approvals of class A count as chat approval?** `CLAUDE.md` now requires chat approval. If yes, amend it for class A only; class B stays chat/human. **Decided (2026-12-10): yes, for class A only.** `CLAUDE.md` says so; a decision counts only when its hash matches the item, and class B stays with the human in chat or at the screen.
 2. **Run now (phase 4):** starting `claude` headless from a web page widens permissions. **Decided: no Run now button;** start runs yourself and let the UI show results.
 3. **Default UI language:** **Decided: Turkish default with an English toggle** (strings are in one table).

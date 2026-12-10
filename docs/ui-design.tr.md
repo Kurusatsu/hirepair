@@ -111,6 +111,6 @@ Hiçbir süreç ajanla doğrudan konuşmaz. Ajan ve UI iki ekleme-yalnız dosyad
 
 ## 8. Senin kararların
 
-1. **A sınıfı UI onayları sohbet onayı yerine geçsin mi?** `CLAUDE.md` şimdi sohbette onay istiyor. Evet ise yalnızca A sınıfı için değiştirilir; B sınıfı sohbet/insanda kalır. **AÇIK:** sahip karar verene kadar UI kararları yalnızca bilgidir ve sohbet onayı zorunlu kalır.
+1. **A sınıfı UI onayları sohbet onayı yerine geçsin mi?** `CLAUDE.md` şimdi sohbette onay istiyor. Evet ise yalnızca A sınıfı için değiştirilir; B sınıfı sohbet/insanda kalır. **Karar (2026-12-10): evet, yalnızca A sınıfı için.** `CLAUDE.md` bunu söylüyor; karar yalnızca hash öğeyle eşleşirse sayılır, B sınıfı sohbette ya da ekran başında insanda kalır.
 2. **Şimdi çalıştır (aşama 4):** web sayfasından `claude`'u başsız başlatmak yetkiyi genişletir. **Karar: Şimdi çalıştır düğmesi yok;** çalıştırmayı kendin başlat, UI sonuçları göstersin.
 3. **Varsayılan UI dili:** **Karar: varsayılan Türkçe, İngilizce geçişli** (metinler tek tabloda).
