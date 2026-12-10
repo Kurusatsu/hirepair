@@ -11,7 +11,7 @@
 <a class="skip" href="#main" data-i18n="skip">İçeriğe geç</a>
 <header>
   <h1>Hirepair</h1>
-  <span class="note" data-i18n="mode">İş arayan modu</span>
+  <span class="note" id="mode" data-i18n="mode">İş arayan modu</span>
   <span class="local" data-i18n="local">Yalnızca yerel · 127.0.0.1 · hiçbir şey bu bilgisayardan çıkmaz</span>
   <button class="btn" id="lang" type="button" aria-label="Language / Dil">EN</button>
 </header>
@@ -67,7 +67,16 @@
   <section id="p-rec" role="tabpanel" aria-labelledby="t-rec" tabindex="0" hidden>
     <h2 data-i18n="rec_h">Kısa liste</h2>
     <p class="note" data-i18n="rec_note">Yalnızca tavsiye niteliğindedir. Kararı insan verir. Kimse bu sayfadan reddedilmez veya aranmaz.</p>
-    <pre class="preview" id="shortlist"></pre>
+    <div id="rec-view" hidden>
+      <p class="note" id="rec-meta"></p>
+      <div class="wrap"><table><thead id="rec-head"></thead><tbody id="rec-body"></tbody></table></div>
+      <h2 data-i18n="rec_cov">Kriter kapsamı</h2>
+      <p class="note" data-i18n="rec_cov_note"></p>
+      <div class="card" id="rec-cov"></div>
+      <h2 data-i18n="rec_cands">Adaylar</h2>
+      <div id="rec-cards"></div>
+    </div>
+    <pre class="preview" id="shortlist" hidden></pre>
     <p id="rec-empty" class="note" hidden data-i18n="rec_empty">Henüz kısa liste yok.</p>
   </section>
 </main>

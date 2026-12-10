@@ -98,7 +98,7 @@ Run both once while you watch before you schedule them (see [Schedule it](#sched
 - Every job text the scan reads is saved locally. `skill_gap.py` counts what the market asks for and compares it with your CV and LinkedIn skills; it suggests only skills your CV states and lists the rest as gaps, never adding them. `skill_queries.py` proposes skill-based search queries from the same data
 
 **Local UI (optional)**
-- `python3 scripts/ui_server.py` opens a page on 127.0.0.1 only: Today, Waiting for you (approval cards, before → after), Tracker (sort, filter, pages, a banner for tracker fixes), Skills, Recruiter. Consents, sign-in and the final Submit always stay yours. Details: [docs/ui-design.md](docs/ui-design.md)
+- `python3 scripts/ui_server.py` opens a page on 127.0.0.1 only: Today, Waiting for you (approval cards, before → after), Tracker (sort, filter, pages, a banner for tracker fixes), Skills, Recruiter (shortlist table, evidence per candidate, how many in the pool meet each criterion). Consents, sign-in and the final Submit always stay yours. Details: [docs/ui-design.md](docs/ui-design.md)
 
 | Tracker | Skills |
 |---|---|

@@ -133,3 +133,47 @@ class Server(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Shortlist(unittest.TestCase):
+    def report(self):
+        import subprocess
+        root = os.path.join(os.path.dirname(__file__), "..")
+        t = os.path.join(root, "templates", "screening")
+        r = subprocess.run([sys.executable, os.path.join(root, "scripts", "screen_report.py"),
+                            os.path.join(t, "criteria.example.json"), os.path.join(t, "scores"),
+                            "--masked", os.path.join(t, "cvs")], capture_output=True, text=True, check=True)
+        return r.stdout
+
+    def test_parses_report_from_screen_report(self):
+        s = ui_server.parse_shortlist(self.report())
+        self.assertTrue(s["title"])
+        self.assertEqual(len(s["rows"]), len(s["candidates"]))
+        self.assertGreater(len(s["rows"]), 1)
+        self.assertEqual([r["id"] for r in s["rows"]], [c["id"] for c in s["candidates"]])
+        self.assertTrue(all(r["category"] in ui_server.CATEGORIES for r in s["rows"]))
+        c = s["candidates"][0]
+        self.assertTrue(c["criteria"] and c["evidence"])
+        self.assertTrue(all(k["match"] in ("yes", "partial", "no", "not_stated") for k in c["criteria"]))
+        n = len(s["candidates"])
+        for e in s["coverage"]:
+            self.assertEqual(e["yes"] + e["partial"] + e["no"] + e["not_stated"], n)
+        self.assertEqual([e["id"][0] for e in s["coverage"]], sorted((e["id"][0] for e in s["coverage"]), key="MNX".index))
+
+    def test_lists_and_flags(self):
+        md = ("# Candidate shortlist: QA\n\n| Rank | ID | Source | Category | Score | Must-have | Nice-to-have | Flags |\n|---|---|---|---|---|---|---|---|\n"
+              "| 1 | C9 | linkedin-search | Possible | 50.0/100 | 50.0/70 | 0.0/30 | exclusion hit: review |\n\n"
+              "## 1. C9 (50.0/100) - Possible\n\nCategory evidence: x\n- M1 SQL: **partial** \"some SQL\"\n- X1 Manual only: **yes**\n"
+              "- Evidence level: HEADLINE ONLY (years and skills are not visible); weak\n- Gaps: a; b\n- Questions to ask: q1 / q2\n")
+        s = ui_server.parse_shortlist(md)
+        self.assertEqual(s["rows"][0]["flag"], "exclusion hit: review")
+        c = s["candidates"][0]
+        self.assertTrue(c["headline_only"])
+        self.assertEqual(c["gaps"], ["a", "b"])
+        self.assertEqual(c["questions"], ["q1", "q2"])
+        self.assertEqual(c["criteria"][0]["quote"], "some SQL")
+        self.assertEqual(c["criteria"][1]["quote"], "")
+
+    def test_empty(self):
+        self.assertEqual(ui_server.parse_shortlist(None)["rows"], [])
+        self.assertEqual(ui_server.parse_shortlist("")["candidates"], [])

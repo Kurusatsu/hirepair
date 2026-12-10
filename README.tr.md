@@ -98,7 +98,7 @@ Zamanlamadan önce ikisini de bir kez başında durarak çalıştır (bkz. [Zama
 - Taramanın okuduğu her ilan metni yerelde saklanır. `skill_gap.py` piyasanın ne istediğini sayar, CV'n ve LinkedIn yeteneklerinle karşılaştırır; yalnızca CV'nde yazan yetenekleri önerir, gerisini açık olarak listeler, asla eklemez. `skill_queries.py` aynı veriden yeteneğe dayalı arama sorguları önerir
 
 **Yerel UI (isteğe bağlı)**
-- `python3 scripts/ui_server.py` yalnızca 127.0.0.1'de bir sayfa açar: Bugün, Seni bekleyenler (onay kartları, önce → sonra), Takip (sıralama, süzme, sayfalar, tracker düzeltmeleri için uyarı), Yetenekler, İşe alımcı. KVKK/onay kutuları, giriş ve son Gönder her zaman sende kalır. Ayrıntı: [docs/ui-design.tr.md](docs/ui-design.tr.md)
+- `python3 scripts/ui_server.py` yalnızca 127.0.0.1'de bir sayfa açar: Bugün, Seni bekleyenler (onay kartları, önce → sonra), Takip (sıralama, süzme, sayfalar, tracker düzeltmeleri için uyarı), Yetenekler, İşe alımcı (kısa liste tablosu, aday başına kanıt, her kriteri havuzda kaç kişinin karşıladığı). KVKK/onay kutuları, giriş ve son Gönder her zaman sende kalır. Ayrıntı: [docs/ui-design.tr.md](docs/ui-design.tr.md)
 
 | Takip | Yetenekler |
 |---|---|

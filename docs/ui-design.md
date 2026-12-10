@@ -161,7 +161,7 @@ Updates by polling every 5 s with `If-None-Match` on file mtime. No websockets.
 | 0 | Read-only tracker page | done |
 | 1 | `ui_server.py`, Waiting for you (class A and B), decisions file, agent prompts write `inbox.jsonl` and read `decisions.jsonl` | built |
 | 2 | Onboarding wizard (CV in, role approval, limits) | |
-| 3 | Recruiter view (criteria editor, shortlist, masking preview) | |
+| 3 | Recruiter view (criteria editor, shortlist, masking preview) | shortlist built (table, evidence cards, criteria coverage); editor and masking preview in v0.3 |
 | 4 | Optional "Run now" button that starts a supervised session | only if you decide yes |
 
 ## 8. Decisions for the owner

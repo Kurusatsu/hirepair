@@ -106,7 +106,7 @@ Hiçbir süreç ajanla doğrudan konuşmaz. Ajan ve UI iki ekleme-yalnız dosyad
 | 0 | Salt okunur tracker sayfası | tamam |
 | 1 | `ui_server.py`, Senden beklenenler (A ve B), karar dosyası, ajan promptları `inbox.jsonl` yazar ve `decisions.jsonl` okur | yapıldı |
 | 2 | Başlangıç sihirbazı (CV, rol onayı, limitler) | |
-| 3 | İşe alım görünümü (kriter editörü, kısa liste, maskeleme önizlemesi) | |
+| 3 | İşe alım görünümü (kriter editörü, kısa liste, maskeleme önizlemesi) | kısa liste hazır (tablo, kanıt kartları, kriter kapsamı); editör ve maskeleme önizlemesi v0.3'te |
 | 4 | İsteğe bağlı, gözetimli oturum başlatan "Şimdi çalıştır" düğmesi | yalnızca sen evet dersen |
 
 ## 8. Senin kararların

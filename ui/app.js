@@ -9,6 +9,12 @@ tr: {
   filter_label:'Şirket, pozisyon veya duruma göre süz', filter_empty:'Eşleşen satır yok. Tümünü görmek için filtreyi temizle.',
   track_empty:'Henüz satır yok.', rec_h:'Kısa liste', rec_note:'Yalnızca tavsiye niteliğindedir. Kararı insan verir. Kimse bu sayfadan reddedilmez veya aranmaz.',
   rec_empty:'Henüz kısa liste yok.', edit_label:'Metni düzenle', cancel:'Vazgeç',
+  mode_rec:'İşe alımcı modu', rec_role:'Pozisyon: {r} · {n} aday', rec_cov:'Kriter kapsamı', rec_cov_note:'Her kriteri havuzda kaç aday karşılıyor (kısmi dahil). Az karşılanan bir zorunlu kriter fazla katı olabilir; kriterleri sen düzenlersin.',
+  rec_cands:'Adaylar', rec_ev:'Kategori kanıtı', rec_gaps:'Eksikler', rec_q:'Sorulacaklar', rec_warn:'Uyarılar', rec_headline:'Yalnızca başlık düzeyinde kanıt: profil derinleştirmeden karar verme.',
+  rec_rare:'Nadir: fazla katı olabilir', rec_unclear:'Belirsiz: çoğu CV söylemiyor', rec_met:'{m}/{n} karşılıyor', rec_x:'{m}/{n} adayda var',
+  c_rank:'Sıra', c_id:'Aday', c_source:'Kaynak', c_category:'Kategori', c_score:'Puan', c_must:'Zorunlu', c_nice:'Tercih', c_flag:'İşaret',
+  cat_strong_match:'Güçlü eşleşme', cat_possible:'Olası', cat_needs_clarification:'Netleştirilmeli', cat_not_matching:'Kriterleri karşılamıyor (öneri)',
+  m_yes:'Var', m_partial:'Kısmen', m_no:'Yok', m_not_stated:'Belirtilmemiş', x_yes:'Eleyici: var', x_no:'Eleyici: yok', flag_x:'Eleyici kriter: incele',
   s_wait:'Seni bekliyor', s_draft:'Taslak, gönderilmedi', s_link:'Şirket formu, bağlantı kayıtlı', s_lock:'Giriş veya onay gerekli',
   s_ok:'Gönderildi', s_skip:'Tarama atladı', s_rej:'İşveren reddetti', s_pause:'Duraklatıldı, e-posta bekleniyor', s_unk:'Bilinmiyor',
   c_date:'Tarih', c_company:'Şirket', c_role:'Pozisyon', c_fit:'Uyum', c_status:'Durum', c_reply:'Yanıt',
@@ -53,6 +59,12 @@ en: {
   filter_label:'Filter by company, role or status', filter_empty:'No rows match. Clear the filter to see all rows.',
   track_empty:'No rows yet.', rec_h:'Shortlist', rec_note:'Advisory only. A human decides. Nobody is rejected or contacted by this page.',
   rec_empty:'No shortlist yet.', edit_label:'Edit text', cancel:'Cancel',
+  mode_rec:'Recruiter mode', rec_role:'Role: {r} · {n} candidates', rec_cov:'Criteria coverage', rec_cov_note:'How many candidates in the pool meet each criterion (partial included). A must-have that few meet may be too strict; you edit the criteria.',
+  rec_cands:'Candidates', rec_ev:'Category evidence', rec_gaps:'Gaps', rec_q:'Questions to ask', rec_warn:'Warnings', rec_headline:'Headline-level evidence only: do not decide before profile deepening.',
+  rec_rare:'Rare: may be too strict', rec_unclear:'Unclear: most CVs do not say', rec_met:'{m}/{n} meet it', rec_x:'{m}/{n} match',
+  c_rank:'Rank', c_id:'Candidate', c_source:'Source', c_category:'Category', c_score:'Score', c_must:'Must-have', c_nice:'Nice-to-have', c_flag:'Flag',
+  cat_strong_match:'Strong match', cat_possible:'Possible', cat_needs_clarification:'Needs clarification', cat_not_matching:'Does not meet criteria (suggestion)',
+  m_yes:'Yes', m_partial:'Partial', m_no:'No', m_not_stated:'Not stated', x_yes:'Exclusion: present', x_no:'Exclusion: absent', flag_x:'Exclusion hit: review',
   s_wait:'Waiting for you', s_draft:'Draft, not sent', s_link:'Company form, link saved', s_lock:'Sign-in or consent needed',
   s_ok:'Submitted', s_skip:'Skipped by scan', s_rej:'Rejected by employer', s_pause:'Paused, waiting on a mail', s_unk:'Unknown',
   c_date:'Date', c_company:'Company', c_role:'Role', c_fit:'Fit', c_status:'Status', c_reply:'Reply',
@@ -414,10 +426,70 @@ function renderSkills() {
   });
 }
 
+var CAT_TONE = { strong_match: ['ok', 'check'], possible: ['info', 'info'], needs_clarification: ['wait', 'clock'], not_matching: ['bad', 'ban'] };
+var MATCH_TONE = { yes: ['ok', 'check'], partial: ['wait', 'info'], no: ['bad', 'x'], not_stated: ['info', 'pause'] };
+function catBadge(k) { var c = CAT_TONE[k] || ['info', 'info']; return badge(c[0], c[1], label('cat_', k || '?')); }
+function matchBadge(id, m) {
+  if (id.charAt(0) === 'X') return m === 'yes' ? badge('bad', 'ban', t('x_yes')) : badge('ok', 'check', t('x_no'));
+  var c = MATCH_TONE[m] || MATCH_TONE.not_stated; return badge(c[0], c[1], t('m_' + m));
+}
+function textList(title, items) {
+  if (!items || !items.length) return null;
+  var ul = el('ul', 'tight');
+  items.forEach(function (x) { ul.appendChild(el('li', '', x)); });
+  return add(el('div', ''), el('h4', '', title), ul);
+}
 function renderShortlist() {
-  var md = state.shortlist, pre = $('shortlist');
-  pre.hidden = md == null || md === ''; $('rec-empty').hidden = !pre.hidden;
-  pre.textContent = md || '';
+  var d = state.shortlistData || {}, rows = d.rows || [], raw = $('shortlist');
+  ['rec-meta', 'rec-head', 'rec-body', 'rec-cov', 'rec-cards'].forEach(function (id) { clear($(id)); });
+  var parsed = rows.length > 0;
+  $('rec-empty').hidden = !!d.markdown;
+  raw.hidden = parsed || !d.markdown; raw.textContent = parsed ? '' : (d.markdown || '');
+  $('rec-view').hidden = !parsed;
+  if (!parsed) return;
+  var n = d.candidates.length;
+  $('rec-meta').textContent = t('rec_role').replace('{r}', d.title || '-').replace('{n}', n);
+  var cols = ['rank', 'id', 'category', 'score', 'must', 'nice', 'source', 'flag'], hr = el('tr');
+  cols.forEach(function (c) { hr.appendChild(el('th', '', t('c_' + c))); });
+  $('rec-head').appendChild(hr);
+  rows.forEach(function (r) {
+    var tr = el('tr');
+    cols.forEach(function (c) {
+      var td = el('td', c === 'score' || c === 'must' || c === 'nice' ? 'nowrap' : '');
+      if (c === 'category') td.appendChild(catBadge(r.category));
+      else if (c === 'id') { var a = el('a', '', r.id); a.href = '#cand-' + r.id; td.appendChild(a); }
+      else if (c === 'flag') { if (r.flag) td.appendChild(badge('bad', 'ban', t('flag_x'))); }
+      else td.textContent = r[c];
+      tr.appendChild(td);
+    });
+    $('rec-body').appendChild(tr);
+  });
+  (d.coverage || []).forEach(function (e) {
+    var met = e.yes + e.partial, ex = e.id.charAt(0) === 'X';
+    var b = el('div', 'bar'), tk = el('div', 'track'), f = el('div', 'fill' + (e.flag ? ' gap' : ''));
+    f.style.width = Math.max(2, Math.round(100 * met / Math.max(1, n))) + '%'; tk.appendChild(f);
+    tk.setAttribute('role', 'img'); tk.setAttribute('aria-label', met + '/' + n);
+    var flags = add(el('span', 'row'), el('span', 'note', t(ex ? 'rec_x' : 'rec_met').replace('{m}', met).replace('{n}', n)),
+      e.flag ? badge('wait', 'info', t('rec_' + e.flag)) : null);
+    add(b, el('span', '', e.id + ' ' + e.text), tk, flags);
+    $('rec-cov').appendChild(b);
+  });
+  d.candidates.forEach(function (c) {
+    var det = el('details', 'card cand'); det.id = 'cand-' + c.id;
+    var sum = el('summary', '');
+    add(sum, el('strong', '', c.rank + '. ' + c.id), el('span', 'note', c.score + '/100'), catBadge(c.category));
+    det.appendChild(sum);
+    if (c.headline_only) det.appendChild(add(el('p', ''), badge('wait', 'info', t('rec_headline'))));
+    if (c.evidence) add(det, add(el('p', ''), el('span', 'note', t('rec_ev') + ': '), document.createTextNode(c.evidence)));
+    var ul = el('ul', 'crit');
+    c.criteria.forEach(function (k) {
+      var li = add(el('li', ''), matchBadge(k.id, k.match), el('span', '', k.id + ' ' + k.text));
+      if (k.quote) li.appendChild(el('q', '', k.quote));
+      ul.appendChild(li);
+    });
+    add(det, ul, textList(t('rec_gaps'), c.gaps), textList(t('rec_q'), c.questions), textList(t('rec_warn'), c.warnings));
+    $('rec-cards').appendChild(det);
+  });
 }
 
 // Skip JSON parsing and re-rendering when the server's per-route ETag is unchanged (most polls).
@@ -440,7 +512,7 @@ function poll() {
 function loadStatic() {
   take('profile', '/api/profile', renderToday).catch(function () {});
   take('skills', '/api/skills', renderSkills).catch(function () {});
-  take('shortlistData', '/api/shortlist', function () { state.shortlist = state.shortlistData.markdown; renderShortlist(); }).catch(function () {});
+  take('shortlistData', '/api/shortlist', renderShortlist).catch(function () {});
 }
 
 var tabs = [].slice.call(document.querySelectorAll('[role=tab]'));
@@ -449,6 +521,7 @@ function show(tab) {
     var on = x === tab; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
     $(x.getAttribute('aria-controls')).hidden = !on;
   });
+  var m = $('mode'); m.setAttribute('data-i18n', tab.id === 't-rec' ? 'mode_rec' : 'mode'); m.textContent = t(m.getAttribute('data-i18n'));
   if (tab.id === 't-rec' || tab.id === 't-today' || tab.id === 't-skills') loadStatic();
 }
 tabs.forEach(function (x, i) {

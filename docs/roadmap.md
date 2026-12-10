@@ -52,7 +52,7 @@ Ordered by expected gain. The slowest part of a run is browser round trips and t
 11. Done (`scripts/criteria_rarity.py`: per-criterion match counts from the score files, RARE vs UNCLEAR, vocabulary skills in masked CVs). Recruiter: run `skill_gap.py` over the masked CV pool to show which must-have skills are rare in the pool, as a hint to relax criteria (advisory, the human edits criteria).
 
 ## v0.2: first-run and showcase (planned 2026-12)
-1. Recruiter tab: shortlist as a table, a card per candidate with evidence quotes, criteria coverage (how many in the pool meet each criterion), correct mode label in the header.
+1. Done: Recruiter tab: shortlist as a table, a card per candidate with evidence quotes, criteria coverage (how many in the pool meet each criterion), correct mode label in the header.
 2. Setup check: Python, Chrome, the Claude in Chrome extension and the Gmail connector in one command, plus a clear warning when a LinkedIn reader returns nothing. (career-ops `doctor.mjs` checks Node/Playwright, not these.)
 3. Repo showcase: test workflow in GitHub Actions with a README badge, social preview image, `CONTRIBUTING`, issue templates, `CHANGELOG`.
 4. Roadmap: `/linkedin-profile` guided edit tested on a real account; test the scheduled run and company portals on one.

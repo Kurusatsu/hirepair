@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ui_protocol as proto  # noqa: E402
 from tracker_stats import parse  # noqa: E402
+from screen_report import CATEGORIES  # noqa: E402
 
 CSP = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 MAX_BODY = 16 * 1024
@@ -32,6 +33,62 @@ def read_text(path):
             return f.read()
     except FileNotFoundError:
         return None
+
+
+CAT_KEY = {v: k for k, v in CATEGORIES.items()}
+CRIT_LINE = re.compile(r'^- ([MNX]\d+) (.*?): \*\*(yes|partial|no|not_stated)\*\*(?: "(.*)")?$')
+CAND_HEAD = re.compile(r'^## (\d+)\. (\S+) \(([\d.]+)/100\) - (.+)$')
+LISTS = {"- Gaps: ": ("gaps", "; "), "- Questions to ask: ": ("questions", " / "), "- Warnings: ": ("warnings", "; ")}
+
+
+def parse_shortlist(md):
+    """Turn the `screen_report.py` Markdown into rows, candidate cards and per-criterion coverage."""
+    out = {"title": "", "rows": [], "candidates": [], "coverage": []}
+    if not md:
+        return out
+    cand, header = None, None
+    for line in md.splitlines():
+        if line.startswith("# Candidate shortlist:"):
+            out["title"] = line.split(":", 1)[1].strip()
+        elif line.startswith("| Rank |"):
+            header = [c.strip() for c in line.strip("|").split("|")]
+        elif header and line.startswith("| ") and not line.startswith("|---"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) == len(header):
+                r = dict(zip(header, cells))
+                out["rows"].append({"rank": r["Rank"], "id": r["ID"], "source": r["Source"], "category": CAT_KEY.get(r["Category"], ""),
+                                    "score": r["Score"], "must": r["Must-have"], "nice": r["Nice-to-have"],
+                                    "flag": "" if r["Flags"] == "-" else r["Flags"]})
+        elif CAND_HEAD.match(line):
+            header = None
+            m = CAND_HEAD.match(line)
+            cand = {"rank": m.group(1), "id": m.group(2), "score": m.group(3), "category": CAT_KEY.get(m.group(4), ""),
+                    "evidence": "", "criteria": [], "gaps": [], "questions": [], "warnings": [], "headline_only": False}
+            out["candidates"].append(cand)
+        elif cand is None:
+            continue
+        elif line.startswith("Category evidence: "):
+            cand["evidence"] = line[len("Category evidence: "):]
+        elif line.startswith("- Evidence level: HEADLINE ONLY"):
+            cand["headline_only"] = True
+        elif CRIT_LINE.match(line):
+            m = CRIT_LINE.match(line)
+            cand["criteria"].append({"id": m.group(1), "text": m.group(2), "match": m.group(3), "quote": m.group(4) or ""})
+        else:
+            for prefix, (key, sep) in LISTS.items():
+                if line.startswith(prefix):
+                    cand[key] = [x for x in line[len(prefix):].split(sep) if x]
+    cov = {}
+    for c in out["candidates"]:
+        for k in c["criteria"]:
+            e = cov.setdefault(k["id"], {"id": k["id"], "text": k["text"], "yes": 0, "partial": 0, "no": 0, "not_stated": 0})
+            e[k["match"]] += 1
+    n = len(out["candidates"])
+    for e in cov.values():  # same rule as criteria_rarity.py
+        met = e["yes"] + e["partial"]
+        e["flag"] = ("unclear" if e["not_stated"] > e["no"] else "rare") if e["id"][0] == "M" and n and met / n < 0.2 else ""
+    out["coverage"] = sorted(cov.values(), key=lambda e: ("MNX".index(e["id"][0]), int(e["id"][1:])))
+    return out
 
 
 def profile_summary(text):
@@ -91,7 +148,8 @@ class App:
         return profile_summary(read_text(self.p("profile.local.yml")))
 
     def api_shortlist(self):
-        return {"markdown": read_text(self.p("reports", "shortlist.md"))}
+        md = read_text(self.p("reports", "shortlist.md"))
+        return {"markdown": md, **parse_shortlist(md)}
 
     def api_skills(self):
         """The last `skill_gap.py --json` report; skill names and flags only, never CV text."""
