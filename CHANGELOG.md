@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-10)
 
 - Recruiter tab: shortlist table, a card per candidate with evidence quotes, and how many in the pool meet each criterion
 - Setup check: `python3 scripts/doctor.py`, also shown on the Today tab while something is missing
