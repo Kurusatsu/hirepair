@@ -64,6 +64,17 @@ UI approvals of class A count as chat approval (decided 2026-12-10, see `CLAUDE.
 3. Tracker board: status columns next to the table, reply and tailored CV per row, from the same `tracker.md`.
 4. Recruiter sources on a real account: own LinkedIn job applicants and Gmail candidates, with recruiters who offer a real pool.
 
+## v1.0: someone else can rely on it (planned 2026-12, after v0.3)
+Goal: a person who does not know the project installs it, finishes a first run without help, and nothing the README claims is untested.
+1. Every flow run on a real account: scheduled run, company portals up to the sign-in stop, recruiter sources with a real candidate pool.
+2. LinkedIn readers that fail loudly and fix fast: saved page fixtures per reader, selectors in one place, and a message naming the reader that broke.
+3. Install without cloning: package as a Claude Code plugin, with the setup check run on first start.
+4. Stable files: version `tracker.md` and `profile.local.yml`, migrate old ones automatically, no breaking change after 1.0.
+5. Personal data: one command that lists and deletes candidate files and reports after a retention period you set.
+6. Outside users: at least 3 job seekers and 1 recruiter complete a first run, and what blocked them is fixed.
+
+Not in 1.0: auto-submit, a cloud service or accounts, interview and offer tooling (career-ops covers it).
+
 ## Later: small local web UI
 The read-only tracker page above is the first step. A minimal local dashboard (no accounts, no cloud, data stays on your machine):
 - Onboarding screen: upload CV, review proposed roles, approve or edit
