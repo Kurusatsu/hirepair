@@ -109,6 +109,10 @@ def main(argv=None):
         except OSError as e:
             print(f"error: {e}", file=sys.stderr)
             return 1
+    if not rows:
+        print("WARNING: the reader returned no rows. LinkedIn may have changed its page, or you are signed out. "
+              "Tell the user; an empty tracker page is not proof of no applications. See docs/automation-notes.md.",
+              file=sys.stderr)
     ev, listed = events(rows, today, a.since_days)
     out = a.out or os.path.join("data", f"mail-events-{today.isoformat()}.jsonl")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)

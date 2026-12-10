@@ -1,0 +1,19 @@
+name: Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not paste your CV, candidate data, e-mails or screenshots with real names."
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Output of `python3 scripts/doctor.py`
+      render: text
+  - type: input
+    attributes:
+      label: OS and language of your LinkedIn

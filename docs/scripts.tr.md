@@ -40,6 +40,7 @@ Ajan dosyanın tamamını doğru LinkedIn sayfasında tek bir JavaScript çağr�
 
 | Komut | Ne yapar |
 |---|---|
+| `python3 scripts/doctor.py` | Kurulum kontrolü: Python, Claude Code, Chrome, Claude in Chrome eklentisi, CV'n ve onaylı roller; Gmail bağlantısını sen kontrol edersin |
 | `python3 scripts/ui_server.py [--port 8765]` | 127.0.0.1'de yerel sayfa: Bugün, Seni bekleyenler, Takip, Yetenekler, İşe alımcı |
 | `python3 scripts/ui_protocol.py add / decisions / consume / compact` | Onay kutusunun ajan tarafı; `compact` dosyaları küçük tutar |
 

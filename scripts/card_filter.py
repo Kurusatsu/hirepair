@@ -273,6 +273,9 @@ def main(argv=None):
             with open(p, encoding="utf-8") as fh:
                 parts.append(fh.read())
     cards = rows_from(stitch(parts))
+    if not cards:
+        print("WARNING: the reader returned no cards. LinkedIn may have changed its page, or you are signed out. "
+              "Tell the user; do not report 'no new jobs'. See docs/automation-notes.md.", file=sys.stderr)
     keys, tids = tracker_keys(a.tracker)
     try:
         with open(a.profile, encoding="utf-8") as fh:

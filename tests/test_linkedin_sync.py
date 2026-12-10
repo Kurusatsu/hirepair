@@ -158,3 +158,14 @@ vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), ctx).then(out => conso
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EmptyReader(unittest.TestCase):
+    def test_zero_rows_warns(self):
+        script = os.path.join(os.path.dirname(__file__), "..", "scripts", "linkedin_sync.py")
+        with tempfile.TemporaryDirectory() as d:
+            raw = os.path.join(d, "raw.txt")
+            open(raw, "w").close()
+            r = subprocess.run([sys.executable, script, raw], capture_output=True, text=True, cwd=d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("WARNING", r.stderr)

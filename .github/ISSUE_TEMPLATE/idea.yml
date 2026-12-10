@@ -1,0 +1,12 @@
+name: Idea
+description: Suggest a feature
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What problem would it solve for you?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What would you want Hirepair to do?

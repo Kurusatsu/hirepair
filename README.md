@@ -1,5 +1,7 @@
 # Hirepair
 
+[![tests](https://github.com/Kurusatsu/hirepair/actions/workflows/tests.yml/badge.svg)](https://github.com/Kurusatsu/hirepair/actions/workflows/tests.yml)
+
 **One agent for both sides of hiring.** Give it your CV and it finds and prepares jobs for you, inside your own LinkedIn. Give it a job description and it screens candidates for you. You approve every sensitive step.
 
 [Türkçe README](README.tr.md) · [Scripts](docs/scripts.md) · [Roadmap](docs/roadmap.md) · MIT
@@ -51,6 +53,10 @@ claude
 ```
 
 Then type one of:
+
+```bash
+python3 scripts/doctor.py   # optional: checks that everything above is ready
+```
 
 ```
 /start-job-agent      # I am looking for a job

@@ -9,6 +9,11 @@ tr: {
   filter_label:'Şirket, pozisyon veya duruma göre süz', filter_empty:'Eşleşen satır yok. Tümünü görmek için filtreyi temizle.',
   track_empty:'Henüz satır yok.', rec_h:'Kısa liste', rec_note:'Yalnızca tavsiye niteliğindedir. Kararı insan verir. Kimse bu sayfadan reddedilmez veya aranmaz.',
   rec_empty:'Henüz kısa liste yok.', edit_label:'Metni düzenle', cancel:'Vazgeç',
+  setup_h:'Kurulum', st_ok:'Hazır', st_missing:'Eksik', st_manual:'Kendin kontrol et',
+  dr_python:'Python 3.8+', dr_claude:'Claude Code', dr_chrome:'Google Chrome', dr_extension:'Claude in Chrome eklentisi', dr_gmail:'Gmail bağlantısı', dr_cv:'CV dosyan (cv.local.md)', dr_roles:'Onaylı roller',
+  fx_python:'Daha yeni bir Python 3 kur.', fx_claude:'Claude Code kur: claude.com/claude-code', fx_chrome:'Google Chrome kur ya da CHROME değişkenine yolunu yaz.',
+  fx_extension:'Chrome profillerinde bulunamadı. Kurulu olduğunu ve LinkedIn\'e giriş yaptığını kontrol et.', fx_gmail:'Claude\'da Gmail\'i bağla (okuma ve taslak yeterli, gönderme gerekmez).',
+  fx_cv:'/start-job-agent çalıştırıp CV\'ni ver.', fx_roles:'/start-job-agent çalıştırıp önerilen rolleri onayla.',
   mode_rec:'İşe alımcı modu', rec_role:'Pozisyon: {r} · {n} aday', rec_cov:'Kriter kapsamı', rec_cov_note:'Her kriteri havuzda kaç aday karşılıyor (kısmi dahil). Az karşılanan bir zorunlu kriter fazla katı olabilir; kriterleri sen düzenlersin.',
   rec_cands:'Adaylar', rec_ev:'Kategori kanıtı', rec_gaps:'Eksikler', rec_q:'Sorulacaklar', rec_warn:'Uyarılar', rec_headline:'Yalnızca başlık düzeyinde kanıt: profil derinleştirmeden karar verme.',
   rec_rare:'Nadir: fazla katı olabilir', rec_unclear:'Belirsiz: çoğu CV söylemiyor', rec_met:'{m}/{n} karşılıyor', rec_x:'{m}/{n} adayda var',
@@ -59,6 +64,11 @@ en: {
   filter_label:'Filter by company, role or status', filter_empty:'No rows match. Clear the filter to see all rows.',
   track_empty:'No rows yet.', rec_h:'Shortlist', rec_note:'Advisory only. A human decides. Nobody is rejected or contacted by this page.',
   rec_empty:'No shortlist yet.', edit_label:'Edit text', cancel:'Cancel',
+  setup_h:'Setup', st_ok:'Ready', st_missing:'Missing', st_manual:'Check yourself',
+  dr_python:'Python 3.8+', dr_claude:'Claude Code', dr_chrome:'Google Chrome', dr_extension:'Claude in Chrome extension', dr_gmail:'Gmail connector', dr_cv:'Your CV (cv.local.md)', dr_roles:'Approved roles',
+  fx_python:'Install a newer Python 3.', fx_claude:'Install Claude Code: claude.com/claude-code', fx_chrome:'Install Google Chrome, or set CHROME to its path.',
+  fx_extension:'Not found in your Chrome profiles. Check that it is installed and you are signed in to LinkedIn.', fx_gmail:'Connect Gmail in Claude (read and draft are enough; sending is not needed).',
+  fx_cv:'Run /start-job-agent and give it your CV.', fx_roles:'Run /start-job-agent and approve the proposed roles.',
   mode_rec:'Recruiter mode', rec_role:'Role: {r} · {n} candidates', rec_cov:'Criteria coverage', rec_cov_note:'How many candidates in the pool meet each criterion (partial included). A must-have that few meet may be too strict; you edit the criteria.',
   rec_cands:'Candidates', rec_ev:'Category evidence', rec_gaps:'Gaps', rec_q:'Questions to ask', rec_warn:'Warnings', rec_headline:'Headline-level evidence only: do not decide before profile deepening.',
   rec_rare:'Rare: may be too strict', rec_unclear:'Unclear: most CVs do not say', rec_met:'{m}/{n} meet it', rec_x:'{m}/{n} match',
@@ -175,6 +185,18 @@ function pendingItems() { return ((state.inbox && state.inbox.items) || []).filt
 function renderCount() {
   var n = pendingItems().length, c = $('count');
   c.hidden = n === 0; c.textContent = n; c.setAttribute('aria-label', t('waiting_n').replace('{n}', n));
+}
+
+// Shown only while something is missing; a ready setup needs no card.
+function renderSetup() {
+  var list = (state.doctor && state.doctor.checks) || [], box = $('setup'); clear(box);
+  $('setup-box').hidden = !list.some(function (c) { return c.status === 'missing'; });
+  list.forEach(function (c) {
+    if (c.status === 'ok') return;
+    var tone = c.status === 'missing' ? ['bad', 'x'] : ['wait', 'info'];
+    var row = add(el('p', 'row'), badge(tone[0], tone[1], t('st_' + c.status)), el('strong', '', t('dr_' + c.id)), el('span', 'note', t('fx_' + c.id)));
+    box.appendChild(row);
+  });
 }
 
 function renderToday() {
@@ -377,7 +399,7 @@ function send(it, decision, text, inDlg) {
   }).catch(function () { fail(t('neterr')); });
 }
 
-function renderAll() { renderCount(); renderToday(); renderTracker(); renderInbox(); renderShortlist(); renderSkills(); renderFixes(); }
+function renderAll() { renderCount(); renderSetup(); renderToday(); renderTracker(); renderInbox(); renderShortlist(); renderSkills(); renderFixes(); }
 
 function chipList(title, names, tone) {
   var c = el('div', 'card');
@@ -511,6 +533,7 @@ function poll() {
 }
 function loadStatic() {
   take('profile', '/api/profile', renderToday).catch(function () {});
+  take('doctor', '/api/doctor', renderSetup).catch(function () {});
   take('skills', '/api/skills', renderSkills).catch(function () {});
   take('shortlistData', '/api/shortlist', renderShortlist).catch(function () {});
 }

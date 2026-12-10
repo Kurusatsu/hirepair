@@ -40,6 +40,7 @@ The agent pastes the whole file body into one JavaScript call on the right Linke
 
 | Command | What it does |
 |---|---|
+| `python3 scripts/doctor.py` | Setup check: Python, Claude Code, Chrome, the Claude in Chrome extension, your CV and approved roles; the Gmail connector is yours to check |
 | `python3 scripts/ui_server.py [--port 8765]` | The local page on 127.0.0.1: Today, Waiting for you, Tracker, Skills, Recruiter |
 | `python3 scripts/ui_protocol.py add / decisions / consume / compact` | The agent's side of the approval inbox; `compact` keeps the files small |
 

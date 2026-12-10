@@ -1,5 +1,7 @@
 # Hirepair
 
+[![tests](https://github.com/Kurusatsu/hirepair/actions/workflows/tests.yml/badge.svg)](https://github.com/Kurusatsu/hirepair/actions/workflows/tests.yml)
+
 **İşe alımın iki tarafı için tek ajan.** CV'ni ver, kendi LinkedIn'inin içinde senin için iş bulsun ve hazırlasın. İş ilanı ver, senin için adayları taransın. Hassas her adımı sen onaylarsın.
 
 [English README](README.md) · [Scriptler](docs/scripts.tr.md) · [Yol haritası](docs/roadmap.md) · MIT
@@ -51,6 +53,10 @@ claude
 ```
 
 Sonra birini yaz:
+
+```bash
+python3 scripts/doctor.py   # isteğe bağlı: yukarıdakilerin hazır olup olmadığını kontrol eder
+```
 
 ```
 /start-job-agent      # iş arıyorum

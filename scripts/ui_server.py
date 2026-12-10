@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ui_protocol as proto  # noqa: E402
 from tracker_stats import parse  # noqa: E402
 from screen_report import CATEGORIES  # noqa: E402
+import doctor  # noqa: E402
 
 CSP = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 MAX_BODY = 16 * 1024
@@ -123,7 +124,8 @@ class App:
         return {"/api/tracker": [self.p("tracker.md")], "/api/inbox": [self.inbox_p, self.dec_p],
                 "/api/profile": [self.p("profile.local.yml")],
                 "/api/shortlist": [self.p("reports", "shortlist.md")],
-                "/api/skills": [self.p("data", "skills-report.json")]}[route]
+                "/api/skills": [self.p("data", "skills-report.json")],
+                "/api/doctor": [self.p("cv.local.md"), self.p("profile.local.yml")]}[route]
 
     def etag(self, route):
         h = hashlib.sha256(route.encode())
@@ -150,6 +152,9 @@ class App:
     def api_shortlist(self):
         md = read_text(self.p("reports", "shortlist.md"))
         return {"markdown": md, **parse_shortlist(md)}
+
+    def api_doctor(self):
+        return {"checks": doctor.checks(self.root)}
 
     def api_skills(self):
         """The last `skill_gap.py --json` report; skill names and flags only, never CV text."""
@@ -233,7 +238,7 @@ def make_handler(app):
                     return self._send(404, b"not found", "text/plain; charset=utf-8")
                 return self._send(200, body.encode("utf-8"), STATIC_TYPES[ext])
             routes = {"/api/tracker": app.api_tracker, "/api/inbox": app.api_inbox,
-                      "/api/profile": app.api_profile, "/api/shortlist": app.api_shortlist,
+                      "/api/profile": app.api_profile, "/api/shortlist": app.api_shortlist, "/api/doctor": app.api_doctor,
                       "/api/skills": app.api_skills}
             fn = routes.get(path)
             if fn is None:

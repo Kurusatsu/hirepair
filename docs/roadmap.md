@@ -8,7 +8,7 @@ Order matters: finish what is below "Now" before starting "Next".
 - Turkish prompts and README, safety and privacy docs, example mail drafts
 
 ## Next: tidy and harden
-- Run every mode end to end on a real account and fix what breaks. Done on a supervised run (2026-11-23): job search and card filter, job-text cache and scoring, skill report, Easy Apply up to Review with the resume upload, #hiring post search, Gmail reply check and a mail draft. Still untested on a real account: the scheduled run (search subagent + `candidates_check.py --done-only`), `/linkedin-profile` guided edit, company portals (Workday sign-in stop), recruiter mode sources.
+- Run every mode end to end on a real account and fix what breaks. Done on a supervised run (2026-11-23): job search and card filter, job-text cache and scoring, skill report, Easy Apply up to Review with the resume upload, #hiring post search, Gmail reply check and a mail draft. Also tried on a real account since: the `/linkedin-profile` guided edit. Still untested on a real account: the scheduled run (search subagent + `candidates_check.py --done-only`), company portals (Workday sign-in stop), recruiter mode sources.
 - Done: CV PDF build step (`scripts/build_cv_pdf.py`): Markdown to a single-column HTML page printed by the local headless Chrome; fails on more than 2 pages or no text layer. Before it, tailored CVs stopped at Markdown and forms got the general CV.
 - Done: tracker follows the inbox (`scripts/reply_reconcile.py`): the reply check writes mail events, Reply cells are written, and Status fixes or rows for applications made by hand are proposed as `tracker_fix` approvals (before → after, banner on the Tracker tab) and applied after the user's yes. Found on the first real run: a manual application missing from the tracker and a row still ⏳ after a rejection.
 - Skill matching: a tool name such as "Azure DevOps" also counts as the practice "DevOps" (overlapping vocabulary entries).
@@ -53,9 +53,9 @@ Ordered by expected gain. The slowest part of a run is browser round trips and t
 
 ## v0.2: first-run and showcase (planned 2026-12)
 1. Done: Recruiter tab: shortlist as a table, a card per candidate with evidence quotes, criteria coverage (how many in the pool meet each criterion), correct mode label in the header.
-2. Setup check: Python, Chrome, the Claude in Chrome extension and the Gmail connector in one command, plus a clear warning when a LinkedIn reader returns nothing. (career-ops `doctor.mjs` checks Node/Playwright, not these.)
-3. Repo showcase: test workflow in GitHub Actions with a README badge, social preview image, `CONTRIBUTING`, issue templates, `CHANGELOG`.
-4. Roadmap: `/linkedin-profile` guided edit tested on a real account; test the scheduled run and company portals on one.
+2. Done (`scripts/doctor.py`, setup card on the Today tab, empty-reader warnings): Setup check: Python, Chrome, the Claude in Chrome extension and the Gmail connector in one command, plus a clear warning when a LinkedIn reader returns nothing. (career-ops `doctor.mjs` checks Node/Playwright, not these.)
+3. Done (the social preview image `docs/images/social-preview.png` still has to be uploaded in the GitHub repo settings): Repo showcase: test workflow in GitHub Actions with a README badge, social preview image, `CONTRIBUTING`, issue templates, `CHANGELOG`.
+4. `/linkedin-profile` guided edit: done, tested on a real account. Still open: test the scheduled run and company portals on one.
 
 ## v0.3: use it from the UI (planned 2026-12)
 UI approvals of class A count as chat approval (decided 2026-12-10, see `CLAUDE.md`), so the UI can finish these steps without a trip back to chat.

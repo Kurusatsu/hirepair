@@ -145,3 +145,12 @@ class TitleFilter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EmptyReader(unittest.TestCase):
+    def test_zero_cards_warns(self):
+        script = os.path.join(os.path.dirname(__file__), "..", "scripts", "card_filter.py")
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run([sys.executable, script, "-"], input="N=0;", capture_output=True, text=True, cwd=d)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("WARNING", r.stderr)
